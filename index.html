@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Milestone</title>
+<meta name="description" content="Mileage and running cost for petrol, diesel and electric vehicles. Works offline.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#fcc914">
+<link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+@font-face{font-family:Overpass;src:url(fonts/overpass-ext.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0100-02FF,U+20A0-20C0}
+@font-face{font-family:Overpass;src:url(fonts/overpass.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1e22);--ink:light-dark(#17191c,#f1f0ea);--soft:light-dark(#5a5e64,#b3b6ba);--line:light-dark(#dcdcd6,#3a3f45);--field:light-dark(#f4f3ed,#262a2f);--yel:light-dark(#fcc914,#e5b50f);--petrol:light-dark(#c2410c,#e8662f);--diesel:light-dark(#1d4ed8,#5b8def);--ev:light-dark(#0f8a5f,#1fa574);--err:light-dark(#b3261e,#ff9c92)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,"Segoe UI",sans-serif;overflow-x:clip}
+.w{max-width:1100px;margin:auto;padding-inline:max(16px,4vw)}
+h1,h2,h3,p{margin:0}h1{font-size:22px;font-weight:900}h2{font-size:clamp(26px,4vw,34px);line-height:1.1;font-weight:900}
+section{padding-block:clamp(28px,5vw,52px)}.soft{color:var(--soft)}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 18px;border:2px solid currentColor;border-radius:8px;background:none;font-weight:800;cursor:pointer}
+.pri{background:#17191c;color:#fff;border-color:#17191c}:is(dialog,main) .pri.y{background:var(--yel);border-color:var(--yel);color:#17191c}
+:focus-visible{outline:3px solid var(--diesel);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#top{background:var(--yel);color:#17191c}#top header{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;padding-block:14px}
+#tabs{display:flex;gap:8px;overflow-x:auto;padding:4px}#tabs button{flex:none;border-color:#17191c;padding-inline:14px}#tabs [aria-pressed=true]{background:#17191c;color:#fff}
+#hero{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(20px,5vw,64px);align-items:end}
+#stone{display:block;width:100%;height:auto;margin-bottom:-34px;position:relative}
+#facts{padding-block:16px 30px}#facts h2{font-size:clamp(32px,5.4vw,52px);line-height:1.05;overflow-wrap:anywhere}
+#facts dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px;margin:20px 0}dt{font-size:15px}dd{margin:0;font-size:clamp(22px,3.4vw,30px);font-weight:900;line-height:1.15}
+#road{height:58px;background:#33373c;display:grid;align-items:center}#road i{height:5px;background:repeating-linear-gradient(90deg,#fff 0 44px,#0000 44px 84px)}
+#note{background:var(--field);font-size:15px}#note .w{padding-block:10px;justify-content:space-between}
+#empty{display:grid;gap:18px;padding-block:24px 48px;max-width:620px}#empty h2{font-size:clamp(34px,6vw,52px)}
+@media(max-width:560px){#hero{grid-template-columns:minmax(0,1fr)}#stone{width:230px;margin-inline:auto;order:2}#facts{padding-bottom:0}}
+</style>
+<div id="top"><div class="w"><header><h1>Milestone</h1><button data-a="install" id="inst" hidden>Install app</button><div id="tabs" role="group" aria-label="Vehicles"></div></header>
+<div id="empty"><h2 id="eh">Opening your log…</h2><p id="ep"></p><div class="row" id="eb" hidden><button class="pri" data-a="newv">Add a vehicle</button><button data-a="sample">Look around with sample data</button></div></div>
+<div id="hero" hidden>
+<svg id="stone" viewBox="0 0 300 330" role="img" aria-labelledby="sn su"><path d="M36 330V128a114 114 0 0 1 228 0v202z" fill="#d9d7cc"/><path d="M24 330V128a114 114 0 0 1 228 0v202z" fill="#fff"/><path id="cap" d="M24 146v-18a114 114 0 0 1 228 0v18z"/><text id="sf" x="138" y="102" text-anchor="middle" font-size="34" font-weight="900" fill="#fff"></text><text id="sn" x="138" y="232" text-anchor="middle" font-size="78" font-weight="900" fill="#17191c"></text><text id="su" x="138" y="270" text-anchor="middle" font-size="23" font-weight="800" fill="#17191c"></text></svg>
+<div id="facts"><h2 id="vn"></h2><p id="vs"></p><dl id="dl"></dl><div class="row"><button class="pri" data-a="newe" id="addb"></button><button data-a="editv">Edit vehicle</button></div></div>
+</div></div><div id="road"><i></i></div></div>
+<div id="note" hidden><div class="w row"><span id="nt"></span><button data-a="leave" id="lv">Start my own log</button></div></div>
+
+<style>
+#cw{position:relative;margin-top:18px}#ch{display:block;width:100%;height:250px;touch-action:pan-y}#ch text{fill:var(--soft);font-size:13px}
+#tip{position:absolute;top:0;background:var(--ink);color:var(--bg);padding:7px 11px;border-radius:6px;font-size:14px;line-height:1.35;pointer-events:none;white-space:nowrap}
+table{width:100%;border-collapse:collapse;margin-top:18px;font-variant-numeric:tabular-nums}th{text-align:start;font-size:14px;color:var(--soft)}th,td{padding:10px 10px 10px 0;border-bottom:1px solid var(--line)}td:last-child{text-align:end;padding-right:0}td button{border:0;text-decoration:underline;padding-inline:6px}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--soft)}.stack td:last-child::before{content:none}.stack td:last-child{padding:0}.stack td button{margin-left:-6px}.stack tr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px 14px}.stack td{padding:3px 0}.stack td::before{float:none;display:block;width:auto;margin:0;font-size:14px;line-height:1.2}}
+</style>
+<main><section id="hist" hidden><div class="w"><h2 id="hh"></h2><p class="soft" id="hp"></p><div id="cw"><svg id="ch" role="img" aria-label="Mileage at each reading; the same values are in the log below"></svg><div id="tip" hidden></div></div>
+<table class="stack"><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table><button id="more" data-a="more" hidden style="margin-top:14px">Show all</button></div></section>
+
+<style>
+#cmp{background:var(--field)}#cmp label{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0 6px;font-weight:600}#cmp input{width:120px}
+input,select{min-height:46px;padding:8px 12px;border:1.5px solid var(--soft);border-radius:8px;background:var(--bg);font-size:16px}
+.bar{margin-top:20px}.bar p{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 14px}.bar b{font-weight:800;overflow-wrap:anywhere}.bar i{display:block;height:22px;border-radius:0 4px 4px 0;margin-block:5px;min-width:3px}.bar small{font-size:14px;color:var(--soft)}
+#save{font-size:20px;font-weight:800;margin-top:22px}
+</style>
+<section id="cmp" hidden><div class="w"><h2>Petrol, diesel and EV on one scale</h2><p class="soft">Km/L and km/kWh can’t be compared directly, so this uses running cost.</p>
+<label for="mk">If you drive <input id="mk" type="number" inputmode="numeric" min="1" value="1000"> km a month</label><div id="bars"></div><p id="save"></p>
+<p class="soft" style="margin-top:14px;font-size:14px">Fuel and charging only, at the prices you logged. Energy use takes petrol as about 8.9 kWh a litre and diesel as about 10 kWh a litre.</p></div></section>
+<section id="data" hidden><div class="w"><h2>Your data</h2><p class="soft" id="dp"></p><div class="row" style="margin-top:16px"><button data-a="json" class="dl">Save a backup</button><button data-a="csv" class="dl">Export CSV</button><button data-a="imp">Restore a backup</button><input type="file" id="file" accept=".json,application/json" hidden></div></div></section></main>
+
+<style>
+dialog{width:min(480px,calc(100vw - 24px));max-height:92dvh;overflow:auto;border:0;border-radius:12px;background:var(--bg);color:var(--ink);padding:22px}dialog::backdrop{background:#000a}
+form{display:grid;gap:14px}form label:not(.ck){display:grid;gap:4px;font-weight:600}form small{font-weight:400;color:var(--soft);font-size:14px}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}form input,form select{width:100%}
+.ck{display:flex;gap:10px;align-items:flex-start}.ck input{width:22px;min-height:22px;flex:none;margin:1px 0 0;accent-color:var(--petrol)}.ck span{display:grid}.er{color:var(--err);font-weight:600}.er:empty{display:none}
+#toast{position:fixed;inset:auto 16px 16px;margin:auto;width:fit-content;max-width:calc(100vw - 32px);background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 16px;display:flex;gap:14px;align-items:center;z-index:9}#toast button{border:0;text-decoration:underline;padding-inline:4px}
+</style>
+<dialog id="dv" aria-labelledby="dvh"><form id="fv" novalidate><h3 id="dvh"></h3>
+<label>Name<input id="v-name" maxlength="40" placeholder="My scooter"></label>
+<label>Runs on<select id="v-fuel"><option value="petrol">Petrol</option><option value="diesel">Diesel</option><option value="ev">Electric</option></select></label>
+<label id="capl">Usable battery size (kWh)<input id="v-cap" type="number" inputmode="decimal" step="any"><small>From the spec sheet. It lets partial charges count.</small></label>
+<p class="er" id="ver" role="alert"></p><div class="row"><button class="pri y">Save vehicle</button><button type="button" data-a="close">Cancel</button><button type="button" data-a="delv" id="delv">Delete</button></div></form></dialog>
+<dialog id="de" aria-labelledby="deh"><form id="fe" novalidate><h3 id="deh"></h3>
+<div class="two"><label>Date<input id="e-date" type="date"></label><label>Odometer (km)<input id="e-odo" type="number" inputmode="decimal" step="any"></label></div><small id="last"></small>
+<div class="two"><label><span id="ql"></span><input id="e-qty" type="number" inputmode="decimal" step="any"></label><label>Amount paid (₹)<input id="e-cost" type="number" inputmode="decimal" step="any"></label></div><small id="rate"></small>
+<label id="socl">Battery after charging (%)<input id="e-soc" type="number" inputmode="numeric" min="1" max="100"></label>
+<label class="ck" id="fulll"><input type="checkbox" id="e-full"><span>Filled to the top<small>Mileage is measured from one full tank to the next. Partial fills are added in.</small></span></label>
+<label class="ck"><input type="checkbox" id="e-miss"><span id="msl"></span></label>
+<p class="er" id="eer" role="alert"></p><div class="row"><button class="pri y">Save</button><button type="button" data-a="close">Cancel</button><button type="button" data-a="dele" id="dele">Delete</button></div></form></dialog>
+<div id="toast" role="status" hidden><span id="tt"></span><button id="tu">Undo</button></div>
+
+<script src="mileage.js"></script>
+<script src="app.js"></script>
+</body></html>
